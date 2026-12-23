@@ -1,7 +1,8 @@
 import { MongoClient } from "mongodb";
-import { createApp, opening } from "./app.js";
-import { categories } from "../shared/items.js";
+import { createApp } from "./app.js";
+import { sampleItems } from "../shared/samples.js";
 const demo = process.argv.includes("--demo");
+const hosted = demo && process.argv.includes("--public");
 const temp = demo
   ? await (await import("./temporary.js")).temporaryDatabase()
   : null;
@@ -16,38 +17,10 @@ try {
   const db = client.db();
   const app = await createApp(db, demo);
   if (demo) {
-    const samples = [
-      ["Wireless Mouse", "EL-001", 0, 24, 10],
-      ["A5 Grid Notebook", "ST-002", 1, 6, 10],
-      ["Desk Lamp", "FU-003", 2, 0, 4],
-      ["USB-C Hub", "EL-004", 0, 16, 5],
-      ["Coffee Beans", "KT-005", 3, 3, 5],
-      ["Packing Tape", "SU-006", 4, 32, 10],
-      ["Office Chair", "FU-007", 2, 8, 3],
-      ["Ballpoint Pens", "ST-008", 1, 45, 20],
-      ["HDMI Cable", "EL-009", 0, 0, 5],
-      ["Paper Cups", "KT-010", 3, 90, 30],
-      ["Monitor Stand", "FU-011", 2, 4, 4],
-      ["Shipping Labels", "SU-012", 4, 72, 20],
-    ];
-    await db
-      .collection("items")
-      .insertMany(
-        samples
-          .reverse()
-          .map(([name, sku, index, quantity, minimum]) =>
-            opening({
-              name,
-              sku,
-              category: categories[index],
-              quantity,
-              minimum,
-            }),
-          ),
-      );
+    await db.collection("items").insertMany(sampleItems().reverse());
   }
   const port = Number(process.env.PORT || 4100);
-  const server = app.listen(port, "127.0.0.1", (err) => {
+  const server = app.listen(port, hosted ? "0.0.0.0" : "127.0.0.1", (err) => {
     if (err) {
       console.error("Cannot listen on port", port);
       shutdown();

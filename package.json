@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "build:pages": "vite build --mode pages --base ./ --outDir .local/site",
     "start": "node --env-file-if-exists=.env server/start.js",
     "demo": "npm run build && node server/start.js --demo",
     "test": "node --test test/*.test.js"

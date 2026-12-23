@@ -21,11 +21,17 @@ try {
     page.getByRole("button", { name, exact: true }).click();
   const fill = (label, value) =>
     page.getByLabel(label, { exact: true }).fill(value);
-  await page.goto("http://127.0.0.1:4100");
-  await page.getByText("Demo workspace").waitFor();
+  const pages = process.argv.includes("--pages");
+  await page.goto(
+    pages
+      ? "https://jithendra98.github.io/shelf-inventory/"
+      : "http://127.0.0.1:4100",
+  );
+  await page.getByText(pages ? "Browser demo" : "Demo workspace").waitFor();
   await page.getByText("Wireless Mouse").waitFor();
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: "docs/inventory.png", fullPage: true });
+  if (!pages)
+    await page.screenshot({ path: "docs/inventory.png", fullPage: true });
   await click("Next page");
   await page.getByText("Monitor Stand").waitFor();
   await click("Previous page");
@@ -41,7 +47,7 @@ try {
   await click("Stock out");
   await fill("Units", "3");
   await fill("Note (optional)", "Design team");
-  await page.screenshot({ path: "docs/adjust.png" });
+  if (!pages) await page.screenshot({ path: "docs/adjust.png" });
   await click("Close");
   const name = "Test " + Date.now();
   await click("Add item");

@@ -1,4 +1,8 @@
 export async function request(path = "", method = "GET", body) {
+  if (import.meta.env.MODE === "pages") {
+    const { browserRequest } = await import("./pages.js");
+    return browserRequest(path, method, body);
+  }
   const response = await fetch("/api/items" + path, {
     method,
     headers: { "Content-Type": "application/json" },

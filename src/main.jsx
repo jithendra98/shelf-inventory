@@ -157,7 +157,13 @@ function App() {
             <History />
             Activity
           </button>
-          <small>{demo ? "Demo workspace" : "Local workspace"}</small>
+          <small>
+            {import.meta.env.MODE === "pages"
+              ? "Browser demo"
+              : demo
+                ? "Demo workspace"
+                : "Local workspace"}
+          </small>
         </nav>
       </header>
       <main>
@@ -361,4 +367,3 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
-

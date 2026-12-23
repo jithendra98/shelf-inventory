@@ -1,5 +1,9 @@
 # Shelf
 
+[Open the interactive demo](https://jithendra98.github.io/shelf-inventory/). This GitHub Pages build stores sample changes in your browser. The standard build uses Express and MongoDB. Run `npm run build:pages` to reproduce the static build and `node test/browser.js --pages` to test the published demo.
+
+The Dockerfile runs the full MERN demo with a temporary MongoDB process bound to loopback. Only the web server listens publicly. All visitors share this disposable sample inventory, which resets at restart. Use sample data only.
+
 Shelf helps a small office keep track of shared supplies. A stock count alone can't explain why six notebooks disappeared. Shelf records each receipt or withdrawal with an optional note and highlights items that need reordering.
 
 ![Shelf inventory with status filters and sample stock](docs/inventory.png)
