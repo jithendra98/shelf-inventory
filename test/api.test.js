@@ -1,4 +1,4 @@
-import { before, after, test } from "node:test";
+import { before, beforeEach, after, test } from "node:test";
 import assert from "node:assert/strict";
 import { MongoClient, ObjectId } from "mongodb";
 import { temporaryDatabase } from "../server/temporary.js";
@@ -13,6 +13,9 @@ before(async () => {
   await new Promise((resolve) => {
     server = app.listen(0, "127.0.0.1", resolve);
   });
+});
+beforeEach(async () => {
+  await db.collection("items").deleteMany({});
 });
 after(async () => {
   server?.close();
@@ -87,4 +90,18 @@ test("concurrent withdrawals cannot overdraw or create phantom history", async (
   assert.equal(status((await change(2)).data), "Low stock");
   assert.equal(status((await change(1)).data), "In stock");
   assert.equal((await change(999999)).code, 409);
+});
+
+test("history retains the latest 50 movements without losing units", async () => {
+  const { data } = await request("POST", "", item);
+  const path = "/" + data._id + "/adjust";
+  for (let i = 1; i <= 51; i++) {
+    const response = await request("POST", path, { delta: 1, note: String(i) });
+    assert.equal(response.code, 200);
+  }
+  const [stored] = (await request("GET")).data.items;
+  assert.equal(stored.quantity, 56);
+  assert.equal(stored.history.length, 50);
+  assert.equal(stored.history[0].note, "2");
+  assert.equal(stored.history.at(-1).note, "51");
 });
